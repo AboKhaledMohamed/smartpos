@@ -13,7 +13,7 @@ jobs:
       - run: Start-Process src/SmartPOS.App/bin/Release/net48/SmartPOS.exe -ArgumentList '--shots','shots' -Wait
         timeout-minutes: 3
       - if: always()
-        uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v7
         with:
           name: screenshots
           path: shots/
