@@ -5,7 +5,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v7
         with:
           dotnet-version: '8.0.x'
       - run: Expand-Archive (Get-ChildItem *.zip | Select-Object -Last 1) src
@@ -13,11 +13,11 @@ jobs:
       - run: Start-Process src/SmartPOS.App/bin/Release/net48/SmartPOS.exe -ArgumentList '--shots','shots' -Wait
         timeout-minutes: 3
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: screenshots
           path: shots/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: SmartPOS
           path: src/SmartPOS.App/bin/Release/net48/
