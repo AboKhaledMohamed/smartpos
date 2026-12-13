@@ -1,0 +1,23 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: Expand-Archive (Get-ChildItem *.zip | Select-Object -Last 1) src
+      - run: dotnet build src/SmartPOS.App -c Release
+      - run: Start-Process src/SmartPOS.App/bin/Release/net48/SmartPOS.exe -ArgumentList '--shots','shots' -Wait
+        timeout-minutes: 3
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartPOS
+          path: src/SmartPOS.App/bin/Release/net48/
