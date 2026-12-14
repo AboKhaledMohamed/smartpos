@@ -8,9 +8,13 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
-      - run: Expand-Archive SmartPOS-v4.zip src
+      - run: Expand-Archive (Get-ChildItem SmartPOS-v*.zip | Sort-Object Name | Select-Object -Last 1).FullName src
+      - name: tests
+        continue-on-error: true
+        run: dotnet run --project src/SmartPOS.Tests -c Release
       - run: dotnet build src/SmartPOS.App -c Release
-      - run: Start-Process src/SmartPOS.App/bin/Release/net48/SmartPOS.exe -ArgumentList '--shots','shots' -Wait
+      - name: shots
+        run: Start-Process src/SmartPOS.App/bin/Release/net48/SmartPOS.exe -ArgumentList '--shots','shots' -Wait
         timeout-minutes: 3
       - if: always()
         uses: actions/upload-artifact@v7
