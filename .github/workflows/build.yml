@@ -1,30 +1,45 @@
 name: build
 on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
-      - run: Expand-Archive (Get-ChildItem SmartPOS-v*.zip | Sort-Object Name | Select-Object -Last 1).FullName src
-      - name: tests
-        continue-on-error: true
-        run: dotnet run --project src/SmartPOS.Tests -c Release
-      - run: dotnet build src/SmartPOS.App -c Release
-      - name: shots
+
+      - name: Extract source
+        shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force shots | Out-Null
-          $p = Start-Process src/SmartPOS.App/bin/Release/net48/SmartPOS.exe -ArgumentList '--shots','shots' -PassThru -Wait
-          "exit code: $($p.ExitCode)" | Out-File shots/log.txt
+          $archive = Get-ChildItem SmartPOS-v*.zip | Sort-Object Name | Select-Object -Last 1
+          if (-not $archive) { throw "SmartPOS source archive was not found." }
+          Expand-Archive $archive.FullName src
+
+      - name: Run core tests
+        run: dotnet run --project src/SmartPOS.Tests/SmartPOS.Tests.csproj --configuration Release
+
+      - name: Build WPF application
+        run: dotnet build src/SmartPOS.App/SmartPOS.App.csproj --configuration Release
+
+      - name: Capture screenshots
+        if: success()
+        run: Start-Process src/SmartPOS.App/bin/Release/net48/SmartPOS.exe -ArgumentList '--shots','shots' -Wait
         timeout-minutes: 3
-      - if: always()
+
+      - name: Upload screenshots
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: screenshots
           path: shots/
-      - uses: actions/upload-artifact@v7
+          if-no-files-found: ignore
+
+      - name: Upload SmartPOS build
+        if: success()
+        uses: actions/upload-artifact@v7
         with:
           name: SmartPOS
           path: src/SmartPOS.App/bin/Release/net48/
