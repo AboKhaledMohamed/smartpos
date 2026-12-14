@@ -14,7 +14,10 @@ jobs:
         run: dotnet run --project src/SmartPOS.Tests -c Release
       - run: dotnet build src/SmartPOS.App -c Release
       - name: shots
-        run: Start-Process src/SmartPOS.App/bin/Release/net48/SmartPOS.exe -ArgumentList '--shots','shots' -Wait
+        run: |
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $p = Start-Process src/SmartPOS.App/bin/Release/net48/SmartPOS.exe -ArgumentList '--shots','shots' -PassThru -Wait
+          "exit code: $($p.ExitCode)" | Out-File shots/log.txt
         timeout-minutes: 3
       - if: always()
         uses: actions/upload-artifact@v7
